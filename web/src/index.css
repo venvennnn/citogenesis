@@ -1,18 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Geist", "Inter", "Arial", sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
-  --color-ink: #171717;
-  --color-muted: #525252;
-  --color-quiet: #737373;
-  --color-line: #eaeaea;
-  --color-line-strong: #e5e5e5;
-  --color-accent: #c2410c;
-  --color-accent-soft: #fff6f1;
-  --color-ok: #0e7c4a;
-  --color-ok-soft: #e9f7ef;
-  --color-paper: #fafafa;
+  --font-sans: "Inter", "Arial", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-serif: "Newsreader", Georgia, serif;
+  --color-ink: #e8ecf1;
+  --color-muted: #c9d0db;
+  --color-quiet: #9aa3b2;
+  --color-faint: #7a8396;
+  --color-line: #1b2230;
+  --color-line-strong: #232b3a;
+  --color-accent: #ff7a59;
+  --color-accent-soft: #1a0f0b;
+  --color-ok: #34e3a6;
+  --color-ok-soft: #0e2a24;
+  --color-paper: #0b0f17;
+  --color-canvas: #05070c;
+  --color-card: #080b12;
+  --color-light: #f4f6f8;
 }
 
 html,
@@ -23,19 +28,30 @@ body,
 
 body {
   margin: 0;
-  background: #ffffff;
-  color: #171717;
+  background-color: #05070c;
+  background-image:
+    linear-gradient(#0b1018 1px, transparent 1px),
+    linear-gradient(90deg, #0b1018 1px, transparent 1px);
+  background-size: 48px 48px;
+  color: #e8ecf1;
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 @layer base {
   a {
     color: inherit;
   }
+
+  button,
+  input {
+    font: inherit;
+    color: inherit;
+  }
 }
 
-button,
-input {
-  font: inherit;
+.kicker {
+  font-family: var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }

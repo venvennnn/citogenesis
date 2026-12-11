@@ -21,7 +21,7 @@ export function SuitePage() {
   const counts = data?.counts;
 
   return (
-    <div className="min-h-screen bg-white text-ink">
+    <div className="min-h-screen text-ink">
       <header className="flex h-[52px] items-center gap-4 border-b border-line px-4">
         <Link to="/" aria-label="cito home" className="flex text-ink">
           <Mark className="h-5 w-5" />
@@ -34,14 +34,14 @@ export function SuitePage() {
       <main className="mx-auto flex max-w-[1040px] flex-col gap-7 px-6 py-12">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div className="flex flex-col gap-2">
-            <h1 className="m-0 text-3xl font-medium tracking-tight">Test suite</h1>
+            <h1 className="m-0 font-serif text-4xl font-medium tracking-tight">Test suite</h1>
             <p className="m-0 text-muted">Known loops must be caught. Controls must stay clean.</p>
           </div>
           <button
             type="button"
             disabled={run.isPending || data?.running}
             onClick={() => run.mutate()}
-            className="h-[34px] rounded-md bg-ink px-3.5 font-medium text-white disabled:opacity-60"
+            className="h-[34px] rounded-md bg-light px-3.5 font-medium text-canvas disabled:opacity-60"
           >
             {data?.running || run.isPending ? "Running…" : "Run all"}
           </button>

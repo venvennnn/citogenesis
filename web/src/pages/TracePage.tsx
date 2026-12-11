@@ -41,7 +41,7 @@ export function TracePage() {
   const counts = countPhrases(document?.counts);
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-ink">
+    <div className="flex min-h-screen flex-col text-ink">
       <header className="flex h-auto min-h-[52px] flex-wrap items-center gap-4 border-b border-line px-4">
         <Link to="/" aria-label="cito home" className="flex text-ink">
           <Mark className="h-5 w-5" />
@@ -60,11 +60,11 @@ export function TracePage() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search traces"
-            className="box-border h-8 w-40 rounded-md border border-line-strong bg-paper px-2.5 text-[13px] sm:w-60"
+            className="box-border h-8 w-40 rounded-md border border-line-strong bg-paper px-2.5 text-[13px] text-ink sm:w-60"
           />
           <Link
             to="/#trace"
-            className="flex h-8 items-center rounded-md bg-ink px-3 font-medium text-white no-underline"
+            className="flex h-8 items-center rounded-md bg-light px-3 font-medium text-canvas no-underline"
           >
             New trace
           </Link>
@@ -73,7 +73,7 @@ export function TracePage() {
       <div className="flex min-h-0 flex-1 flex-wrap">
         <nav
           aria-label="Traces"
-          className="box-border flex w-full flex-col gap-0.5 border-b border-line bg-paper p-3 sm:w-[232px] sm:border-r sm:border-b-0"
+          className="box-border flex w-full flex-col gap-0.5 border-b border-line bg-paper p-4 sm:w-[232px] sm:border-r sm:border-b-0"
         >
           <p className="m-0 mb-1.5 px-2 text-xs text-quiet">Known cases</p>
           {suite.isLoading ? <p className="px-2 text-sm text-muted">Loading cases…</p> : null}
@@ -86,7 +86,7 @@ export function TracePage() {
               key={row.id}
               to={`/traces/${row.trace_id}`}
               className={`flex items-center gap-2.5 rounded-md px-2 py-1.5 no-underline ${
-                row.trace_id === id ? "border border-line bg-white" : "text-muted"
+                row.trace_id === id ? "border border-line bg-canvas" : "text-quiet"
               }`}
             >
               <Dot verdict={row.actual} />
@@ -139,7 +139,7 @@ export function TracePage() {
                       : "Article unknown"}
                     {document.fetched_at ? ` · fetched ${document.fetched_at}` : ""}
                   </p>
-                  <h1 className="m-0 text-3xl font-medium tracking-tight">
+                  <h1 className="m-0 font-serif text-4xl font-medium tracking-tight">
                     “{document.phrase ?? "unknown"}”
                   </h1>
                 </div>
@@ -161,9 +161,9 @@ export function TracePage() {
               <div
                 className={`flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border px-4 py-3.5 ${
                   tone === "ok"
-                    ? "border-[#b7e0c8] bg-ok-soft"
+                    ? "border-[#1E7A5C] bg-ok-soft"
                     : tone === "accent"
-                      ? "border-[#F5C9B5] bg-accent-soft"
+                      ? "border-[#4A2418] bg-accent-soft"
                       : "border-line bg-paper"
                 }`}
               >
@@ -195,7 +195,7 @@ export function TracePage() {
                                 ? "bg-ok"
                                 : event.kind === "added"
                                   ? "bg-accent"
-                                  : "border border-muted bg-white"
+                                  : "border border-quiet bg-canvas"
                             }`}
                           />
                           <div className="flex min-w-0 flex-1 flex-col gap-1 pb-5">
@@ -223,7 +223,7 @@ export function TracePage() {
                         {document.diff.before ? (
                           <p className="m-0 px-3.5 py-1.5 text-quiet">{document.diff.before}</p>
                         ) : null}
-                        <p className="m-0 break-words bg-ok-soft px-3.5 py-1.5 text-[#0B6B3F]">
+                        <p className="m-0 break-words bg-ok-soft px-3.5 py-1.5 text-ok">
                           {document.diff.sentence ?? "The added sentence is unknown."}
                         </p>
                         {document.diff.after ? (
@@ -272,7 +272,7 @@ function CheckRow({ check }: { check: TraceCheck }) {
 
 function Dot({ verdict }: { verdict: string | null }) {
   const tone = verdictTone(verdict);
-  const color = tone === "accent" ? "bg-accent" : tone === "ok" ? "bg-ok" : "border border-quiet bg-white";
+  const color = tone === "accent" ? "bg-accent" : tone === "ok" ? "bg-ok" : "border border-quiet bg-canvas";
   return <span className={`h-2 w-2 shrink-0 rounded-full ${color}`} />;
 }
 

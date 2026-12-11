@@ -23,10 +23,10 @@ interface PlacedLabel {
 }
 
 const EDGE_STYLE: Record<ChartEdge["type"], { stroke: string; dash?: string }> = {
-  repeats: { stroke: "#737373" },
-  cites_back: { stroke: "#C2410C", dash: "7 5" },
-  unconfirmed: { stroke: "#737373", dash: "5 5" },
-  debunk: { stroke: "#0E7C4A" },
+  repeats: { stroke: "#4A5468" },
+  cites_back: { stroke: "#FF7A59", dash: "7 5" },
+  unconfirmed: { stroke: "#4A5468", dash: "5 5" },
+  debunk: { stroke: "#34E3A6" },
 };
 
 function overlaps(a: Box, b: Box): boolean {
@@ -150,18 +150,20 @@ export function Swimlane({ chart }: { chart: ChartDocument }) {
   return (
     <section
       aria-label="Laundering map"
-      className="flex flex-col gap-3 rounded-[10px] border border-line p-4"
+      className="flex flex-col gap-3 rounded-[14px] border border-line bg-card p-5"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="m-0 text-base font-semibold">How the claim gained authority</h2>
+        <h2 className="kicker m-0 text-[13px] font-medium text-quiet">
+          Fig. 01 · <span className="text-ink">Laundering map</span>
+        </h2>
         <div className="flex flex-wrap items-center gap-4 text-xs text-muted">
-          <Legend swatch="solid" color="#737373" label="repeats" />
-          <Legend swatch="dashed" color="#C2410C" label="cited back" />
-          <Legend swatch="dashed" color="#737373" label="unconfirmed" />
-          <Legend swatch="solid" color="#0E7C4A" label="debunk" />
+          <Legend swatch="solid" color="#4A5468" label="repeats" />
+          <Legend swatch="dashed" color="#FF7A59" label="cited back" />
+          <Legend swatch="dashed" color="#4A5468" label="unconfirmed" />
+          <Legend swatch="solid" color="#34E3A6" label="debunk" />
           <button
             type="button"
-            className="h-8 rounded-md border border-line-strong bg-white px-3 text-[13px] text-ink"
+            className="h-8 rounded-md border border-line-strong bg-canvas px-3 text-[13px] text-ink"
             aria-pressed={table}
             onClick={() => setTable((value) => !value)}
           >
@@ -198,7 +200,7 @@ export function Swimlane({ chart }: { chart: ChartDocument }) {
                   y={index * LANE_H + 16}
                   width={layout.width}
                   height={LANE_H - 8}
-                  fill="#FAFAFA"
+                  fill="#0B1018"
                 />
               ) : null
             )}
@@ -207,18 +209,18 @@ export function Swimlane({ chart }: { chart: ChartDocument }) {
               y1={layout.height - 22}
               x2={layout.plotEnd}
               y2={layout.height - 22}
-              stroke="#D4D4D4"
+              stroke="#232B3A"
             />
             {layout.years.map((year) => {
               const x = layout.xScale(Date.UTC(year, 0, 1) / 1000);
               return (
                 <g key={year}>
-                  <line x1={x} y1={layout.height - 26} x2={x} y2={layout.height - 18} stroke="#E5E5E5" />
+                  <line x1={x} y1={layout.height - 26} x2={x} y2={layout.height - 18} stroke="#232B3A" />
                   <text
                     x={x}
                     y={layout.height - 6}
                     textAnchor="middle"
-                    fill="#525252"
+                    fill="#9AA3B2"
                     fontSize="11"
                     fontFamily="Geist Mono, ui-monospace, monospace"
                   >
@@ -232,7 +234,7 @@ export function Swimlane({ chart }: { chart: ChartDocument }) {
                 x={layout.plotEnd + 70}
                 y={layout.height - 6}
                 textAnchor="middle"
-                fill="#525252"
+                fill="#7A8396"
                 fontSize="11"
                 fontFamily="Geist Mono, ui-monospace, monospace"
               >
@@ -241,13 +243,13 @@ export function Swimlane({ chart }: { chart: ChartDocument }) {
             ) : null}
             <defs>
               <marker id="arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto">
-                <path d="M0 0 L8 4 L0 8 Z" fill="#737373" />
+                <path d="M0 0 L8 4 L0 8 Z" fill="#4A5468" />
               </marker>
               <marker id="arrow-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto">
-                <path d="M0 0 L8 4 L0 8 Z" fill="#C2410C" />
+                <path d="M0 0 L8 4 L0 8 Z" fill="#FF7A59" />
               </marker>
               <marker id="arrow-ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto">
-                <path d="M0 0 L8 4 L0 8 Z" fill="#0E7C4A" />
+                <path d="M0 0 L8 4 L0 8 Z" fill="#34E3A6" />
               </marker>
             </defs>
             {layout.edges.map((edge) => {
@@ -281,8 +283,8 @@ export function Swimlane({ chart }: { chart: ChartDocument }) {
               const loop = chart.edges.some(
                 (edge) => edge.type === "cites_back" && (edge.source === node.id || edge.target === node.id),
               );
-              const stroke = accent ? "#0E7C4A" : loop ? "#C2410C" : "#525252";
-              const fill = accent ? "#E9F7EF" : loop ? "#FFF6F1" : "#FFFFFF";
+              const stroke = accent ? "#34E3A6" : loop ? "#FF7A59" : "#9AA3B2";
+              const fill = accent ? "#0E2A24" : loop ? "#2A120C" : "#05070C";
               return (
                 <circle
                   key={node.id}
@@ -303,7 +305,7 @@ export function Swimlane({ chart }: { chart: ChartDocument }) {
               );
             })}
             {layout.labels.map((label) => (
-              <text key={label.id} x={label.x} y={label.y + 12} fill="#171717" fontSize="12" fontWeight="600">
+              <text key={label.id} x={label.x} y={label.y + 12} fill="#E8ECF1" fontSize="12" fontWeight="600">
                 {label.text}
               </text>
             ))}

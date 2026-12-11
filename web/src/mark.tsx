@@ -1,16 +1,16 @@
-export function Mark({ className = "h-5 w-5" }: { className?: string }) {
+export function Mark({ className = "h-7 w-7" }: { className?: string }) {
   return (
     <svg
       aria-hidden="true"
       className={className}
-      viewBox="0 0 22 22"
+      viewBox="0 0 30 30"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="2.5"
       strokeLinecap="round"
     >
-      <path d="M11 3a8 8 0 1 0 8 8" />
-      <path d="M15 3h4v4" />
+      <circle cx="15" cy="15" r="11" stroke="currentColor" strokeDasharray="2 4" />
+      <path d="M15 4a11 11 0 0 1 11 11" stroke="#34E3A6" />
+      <path d="M22 12l4 3 3-4" stroke="#34E3A6" />
     </svg>
   );
 }
