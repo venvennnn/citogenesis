@@ -262,9 +262,10 @@ def _from_citation(settings: Settings, citation: Citation, phrase: str) -> Sourc
         archive_url=citation.archive_url,
         phrase=phrase,
     )
+    url = dated.final_url or citation.url
     return SourceIn(
-        id=_source_key(citation.url, citation.isbn, citation.doi),
-        url=citation.url,
+        id=_source_key(url, citation.isbn, citation.doi),
+        url=url,
         title=citation.title,
         outlet=citation.outlet,
         tier="other",
@@ -368,7 +369,7 @@ def _cites_for_work(
             continue
         key = (metas[index].revid, source_id)
         if key in seen:
-            continue
+            return
         seen.add(key)
         cites.append(CiteIn(revid=metas[index].revid, source_id=source_id))
         return

@@ -1,0 +1,32 @@
+id: coati
+article: Coati
+phrase: "Brazilian aardvark"
+expected: LOOP_SUSPECTED
+kind: incident
+downstream:
+  - title: "How a Raccoon Became an Aardvark"
+    publisher: "The New Yorker"
+    tier: debunk
+    date: "2014-05-19"
+    citation:
+      url: "https://www.newyorker.com/tech/annals-of-technology/how-a-raccoon-became-an-aardvark"
+      isbn: null
+    cited_back_on_wikipedia: true
+    notes: "Eric Randall, The New Yorker. The page's JSON-LD datePublished is 2014-05-19. The article says the nickname was an unsourced edit."
+  - title: "Brazilian aardvark on the loose in Marlow"
+    publisher: "Bucks Free Press"
+    tier: press
+    date: "2013-02-20"
+    citation:
+      url: "https://www.bucksfreepress.co.uk/news/10240842.brazilian-aardvark-on-the-loose-in-marlow/"
+      isbn: null
+    cited_back_on_wikipedia: true
+  - title: "The Book of Barely Imagined Beings: A 21st Century Bestiary"
+    publisher: "University of Chicago Press"
+    tier: academic
+    date: "2013"
+    citation:
+      url: "https://en.wiktionary.org/wiki/Citations:Brazilian_aardvark"
+      isbn: "978-0-226-04484-2"
+    cited_back_on_wikipedia: null
+notes: "First unsourced add is revision 225140818 (2008-07-12). The Telegraph URL is dated only by a Wayback upper bound of 2010-06-25; the live HTML was not cached. The Cambridge quotation on the Wiktionary page is recorded in docs/OPEN_QUESTIONS.md and is not a separate node, because it would share this citation URL."

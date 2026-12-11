@@ -1,0 +1,1 @@
+{"url": "https://en.wikipedia.org/w/api.php", "params": {"action": "query", "format": "json", "formatversion": "2", "maxlag": "5", "titles": "Sputnik 1", "redirects": "1"}, "fetched_at": "2026-12-11T03:31:09.248006+00:00", "body": {"batchcomplete": true, "query": {"pages": [{"pageid": 28484, "ns": 0, "title": "Sputnik 1"}]}}}

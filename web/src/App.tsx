@@ -1,11 +1,22 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { ApiError } from "./api";
 import { Landing } from "./pages/Landing";
 import { SuitePage } from "./pages/SuitePage";
 import { TracePage } from "./pages/TracePage";
 
 const client = new QueryClient({
-  defaultOptions: { queries: { refetchOnWindowFocus: false } },
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: (failureCount, error) => {
+        if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
+          return false;
+        }
+        return failureCount < 1;
+      },
+    },
+  },
 });
 
 export function App() {

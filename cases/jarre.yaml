@@ -1,0 +1,15 @@
+id: jarre
+article: Maurice Jarre
+phrase: "final waltz playing in my head"
+expected: INCONCLUSIVE
+kind: incident
+downstream:
+  - title: "Maurice Jarre obituary"
+    publisher: "The Guardian"
+    tier: debunk
+    date: "2009-03-30"
+    citation:
+      url: "https://www.theguardian.com/film/2009/mar/31/maurice-jarre-obituary"
+      isbn: null
+    cited_back_on_wikipedia: true
+notes: "The unsourced quote was added in revision 280558491 at 2009-03-30T02:29:43Z. The fetched Guardian page quotes the line and says it was never said by Jarre and was inserted into Wikipedia; its JSON-LD datePublished is 2009-03-30T23:01:00Z. That page is recorded as a debunk. Another cited URL has no publication-window start, so the verdict is INCONCLUSIVE."

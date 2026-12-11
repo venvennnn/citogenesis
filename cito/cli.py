@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 
 import typer
 import uvicorn
@@ -99,9 +100,13 @@ def rebuild_store(
     configure_logging()
     settings = _settings(offline or get_settings().offline)
     target = settings.db_path
-    temporary = target.with_suffix(".rl.building")
-    if temporary.exists():
-        temporary.unlink()
+    # The temporary path has to end in .rl. Any other suffix is a directory store.
+    temporary = target.with_name(f"{target.stem}.building{target.suffix}")
+    for leftover in (temporary, target.with_suffix(".rl.building")):
+        if leftover.is_dir():
+            shutil.rmtree(leftover)
+        elif leftover.exists():
+            leftover.unlink()
     building = settings.model_copy(update={"db_path": temporary})
     store = Store(temporary)
     results = rebuild(building, store)

@@ -1,0 +1,7 @@
+id: macmasters
+article: Alan MacMasters
+phrase: "electric toaster"
+expected: CLEAN
+kind: incident
+downstream: []
+notes: "Wikipedia resolves Alan MacMasters to Alan MacMasters hoax. That page is present. Its first revision, 1226979091 at 2024-06-02T22:42:23Z, already cites pages that contain the phrase and are dated before that revision, including https://www.bbc.com/news/the-reporters-63622746 (2022-11-19) and https://hennepinhistory.org/hennepin-county-invents-toastmaster-toaster/ (2018-09-10). The original biography is not the page returned for this title."

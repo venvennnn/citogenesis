@@ -1,0 +1,21 @@
+services:
+  cito:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      CITO_OFFLINE: "1"
+      CITO_DB_PATH: data/cito.rl
+      CITO_CACHE_DIR: data/cache
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

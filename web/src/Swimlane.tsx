@@ -1,11 +1,10 @@
 import { scaleLinear } from "d3-scale";
 import { curveBumpX, line } from "d3-shape";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChartDocument, ChartEdge, ChartNode, Provenance } from "./api";
 import { formatWhen, utcYear } from "./format";
 
 const LANE_H = 132;
-const LABEL_W = 168;
 const AXIS = 40;
 const NODE_R = 7;
 
@@ -31,11 +30,12 @@ const EDGE_STYLE: Record<ChartEdge["type"], { stroke: string; dash?: string }> =
 };
 
 function overlaps(a: Box, b: Box): boolean {
-  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  const gap = 8;
+  return a.x < b.x + b.w + gap && a.x + a.w + gap > b.x && a.y < b.y + b.h + gap && a.y + a.h + gap > b.y;
 }
 
-function placeLabel(anchorX: number, anchorY: number, text: string, taken: Box[]): PlacedLabel {
-  const w = Math.min(168, Math.max(48, text.length * 6.4));
+function placeLabel(anchorX: number, anchorY: number, text: string, taken: Box[]): PlacedLabel | null {
+  const w = Math.min(160, Math.max(56, text.length * 7.4));
   const h = 16;
   const options: Box[] = [
     { x: anchorX - w / 2, y: anchorY - NODE_R - h - 6, w, h },
@@ -43,7 +43,10 @@ function placeLabel(anchorX: number, anchorY: number, text: string, taken: Box[]
     { x: anchorX - w - 10, y: anchorY - h / 2, w, h },
     { x: anchorX + 10, y: anchorY - h / 2, w, h },
   ];
-  const chosen = options.find((option) => taken.every((box) => !overlaps(option, box))) ?? options[0];
+  const chosen = options.find((option) => taken.every((box) => !overlaps(option, box)));
+  if (!chosen) {
+    return null;
+  }
   taken.push(chosen);
   return { id: text, text, x: chosen.x, y: chosen.y };
 }
@@ -61,36 +64,41 @@ function provenanceText(provenance: Provenance): string {
 export function Swimlane({ chart }: { chart: ChartDocument }) {
   const [table, setTable] = useState(false);
   const [hover, setHover] = useState<{ node: ChartNode; text: string } | null>(null);
+  const scroller = useRef<HTMLDivElement>(null);
 
   const layout = useMemo(() => {
     const dated = chart.nodes.filter((node) => typeof node.x === "number");
     const epochs = dated.map((node) => node.x).filter((value): value is number => value !== null);
     const min = epochs.length ? Math.min(...epochs) : 0;
     const max = epochs.length ? Math.max(...epochs) : min + 1;
+    const startYear = epochs.length ? utcYear(min) : 0;
+    const endYear = epochs.length ? Math.max(utcYear(max), startYear + 1) : startYear + 1;
+    const span = Math.max(endYear - startYear, 1);
+    const step = span > 40 ? 10 : span > 20 ? 5 : span > 12 ? 2 : 1;
     const years: number[] = [];
     if (epochs.length) {
-      const startYear = utcYear(min);
-      const endYear = Math.max(utcYear(max), startYear + 1);
-      for (let year = startYear; year <= endYear; year += 1) {
+      for (let year = startYear; year <= endYear; year += step) {
         years.push(year);
       }
+      if (years[years.length - 1] !== endYear) {
+        years.push(endYear);
+      }
     }
-    const plotW = Math.max(640, Math.max(years.length - 1, 1) * 110);
+    const px = span > 40 ? 36 : span > 16 ? 64 : 110;
+    const plotW = Math.max(520, span * px);
     const undated = chart.nodes.some((node) => node.undated);
-    const width = LABEL_W + plotW + (undated ? 150 : 24) + 16;
+    const width = plotW + (undated ? 120 : 16);
     const height = Math.max(chart.lanes.length, 1) * LANE_H + AXIS;
-    const domainStart = years.length ? Date.UTC(years[0] ?? 0, 0, 1) / 1000 : min;
-    const domainEnd = years.length
-      ? Date.UTC(years[years.length - 1] ?? 0, 0, 1) / 1000
-      : max;
+    const domainStart = Date.UTC(startYear, 0, 1) / 1000;
+    const domainEnd = Date.UTC(endYear, 11, 31) / 1000;
     const xScale = scaleLinear()
       .domain([domainStart, domainEnd === domainStart ? domainStart + 1 : domainEnd])
-      .range([LABEL_W + 28, LABEL_W + plotW]);
+      .range([28, plotW - 24]);
     const yOf = (laneIndex: number) => laneIndex * LANE_H + 58;
     const point = new Map<string, { x: number; y: number }>();
     for (const node of chart.nodes) {
       const y = yOf(node.y);
-      const x = node.undated || node.x === null ? LABEL_W + plotW + 70 : xScale(node.x);
+      const x = node.undated || node.x === null ? plotW + 48 : xScale(node.x);
       point.set(node.id, { x, y });
     }
     const taken: Box[] = [];
@@ -107,9 +115,11 @@ export function Swimlane({ chart }: { chart: ChartDocument }) {
       if (!at) {
         continue;
       }
-      const text = node.label.length > 42 ? `${node.label.slice(0, 40)}…` : node.label;
+      const text = node.label.length > 28 ? `${node.label.slice(0, 26)}…` : node.label;
       const placed = placeLabel(at.x, at.y, text, taken);
-      labels.push({ ...placed, id: node.id });
+      if (placed) {
+        labels.push({ ...placed, id: node.id });
+      }
     }
     const curve = line<[number, number]>().curve(curveBumpX);
     const edges = chart.edges.flatMap((edge) => {
@@ -124,8 +134,18 @@ export function Swimlane({ chart }: { chart: ChartDocument }) {
       ]);
       return d ? [{ ...edge, d }] : [];
     });
-    return { width, height, years, xScale, point, labels, edges, undated, plotEnd: LABEL_W + plotW };
+    const loopEdge = edges.find((edge) => edge.type === "cites_back");
+    const focusX = loopEdge ? (point.get(loopEdge.source)?.x ?? null) : null;
+    return { width, height, years, xScale, point, labels, edges, undated, plotEnd: plotW - 24, focusX };
   }, [chart]);
+
+  useEffect(() => {
+    const node = scroller.current;
+    if (!node || layout.focusX === null) {
+      return;
+    }
+    node.scrollLeft = Math.max(0, layout.focusX - node.clientWidth * 0.28);
+  }, [layout]);
 
   return (
     <section
@@ -136,7 +156,7 @@ export function Swimlane({ chart }: { chart: ChartDocument }) {
         <h2 className="m-0 text-base font-semibold">How the claim gained authority</h2>
         <div className="flex flex-wrap items-center gap-4 text-xs text-muted">
           <Legend swatch="solid" color="#737373" label="repeats" />
-          <Legend swatch="dashed" color="#C2410C" label="cited back as proof" />
+          <Legend swatch="dashed" color="#C2410C" label="cited back" />
           <Legend swatch="dashed" color="#737373" label="unconfirmed" />
           <Legend swatch="solid" color="#0E7C4A" label="debunk" />
           <button
@@ -152,35 +172,38 @@ export function Swimlane({ chart }: { chart: ChartDocument }) {
       {table ? (
         <ChartTable chart={chart} />
       ) : (
-        <div className="overflow-x-auto">
+        <>
+        <div className="flex min-w-0">
+          <div className="w-24 shrink-0 border-r border-line pr-2 sm:w-[132px] sm:pr-3" style={{ height: layout.height }}>
+            {chart.lanes.map((lane) => (
+              <div key={lane.id} className="flex h-[132px] flex-col justify-center gap-0.5">
+                <p className="m-0 text-[13px] font-semibold">{lane.label}</p>
+                <p className="m-0 text-[11px] text-muted">{lane.subtitle}</p>
+              </div>
+            ))}
+          </div>
+          <div ref={scroller} className="min-w-0 flex-1 overflow-x-auto">
           <svg
             role="img"
             aria-label={chart.summary}
             width={layout.width}
             height={layout.height}
-            className="block min-w-[640px] font-sans"
+            className="block font-sans"
           >
-            {chart.lanes.map((lane, index) => (
-              <g key={lane.id}>
-                {index % 2 === 0 ? (
-                  <rect
-                    x="0"
-                    y={index * LANE_H + 16}
-                    width={layout.width}
-                    height={LANE_H - 8}
-                    fill="#FAFAFA"
-                  />
-                ) : null}
-                <text x="16" y={index * LANE_H + 52} fill="#171717" fontSize="13" fontWeight="600">
-                  {lane.label}
-                </text>
-                <text x="16" y={index * LANE_H + 70} fill="#525252" fontSize="11">
-                  {lane.subtitle}
-                </text>
-              </g>
-            ))}
+            {chart.lanes.map((lane, index) =>
+              index % 2 === 0 ? (
+                <rect
+                  key={lane.id}
+                  x="0"
+                  y={index * LANE_H + 16}
+                  width={layout.width}
+                  height={LANE_H - 8}
+                  fill="#FAFAFA"
+                />
+              ) : null
+            )}
             <line
-              x1={LABEL_W}
+              x1={28}
               y1={layout.height - 22}
               x2={layout.plotEnd}
               y2={layout.height - 22}
@@ -285,12 +308,14 @@ export function Swimlane({ chart }: { chart: ChartDocument }) {
               </text>
             ))}
           </svg>
-          {hover ? (
-            <p className="m-0 max-w-3xl font-mono text-xs leading-5 text-muted">{hover.text}</p>
-          ) : (
-            <p className="m-0 font-mono text-xs text-quiet">Hover a point for its source, method, and confidence.</p>
-          )}
+          </div>
         </div>
+        {hover ? (
+          <p className="m-0 max-w-3xl break-all font-mono text-xs leading-5 text-muted">{hover.text}</p>
+        ) : (
+          <p className="m-0 font-mono text-xs text-quiet">Hover a point for its source, method, and confidence.</p>
+        )}
+        </>
       )}
     </section>
   );

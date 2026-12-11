@@ -1,0 +1,15 @@
+id: triboulet
+article: Triboulet
+phrase: "slapped the monarch on the bum"
+expected: LOOP_SUSPECTED
+kind: incident
+downstream:
+  - title: "Francis I: The Maker of Modern France"
+    publisher: "Orion Publishing Group"
+    tier: other
+    date: "2018"
+    citation:
+      url: "https://books.google.com/books?id=12m7DAAAQBAJ&q=Triboulet+I+mistook+you+for+the+Queen%21&pg=PT142"
+      isbn: "978-1474605588"
+    cited_back_on_wikipedia: true
+notes: "The 2007 edit adds the slap with no citation. Leonie Frieda's 2018 book is cited from the same anecdote; the earliest cached revision that contains the ISBN is 994743858. The book page itself was not fetched."

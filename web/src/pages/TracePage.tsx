@@ -101,7 +101,7 @@ export function TracePage() {
             <p className="m-0 font-mono text-xs text-quiet">graph: 1 Relate file</p>
           </div>
         </nav>
-        <main className="flex min-w-0 flex-1 flex-col gap-6 px-4 py-8 sm:px-10">
+        <main className="flex min-w-0 flex-1 flex-col gap-6 overflow-x-hidden px-4 py-8 sm:px-10">
           {trace.isLoading ? <p className="text-muted">Loading the trace…</p> : null}
           {trace.error ? (
             <p role="alert" className="text-muted">
@@ -181,14 +181,14 @@ export function TracePage() {
               {chart.isError ? <p className="text-muted">The chart could not be loaded.</p> : null}
               {chart.data ? <Swimlane chart={chart.data} /> : null}
               <div className="flex flex-wrap items-start gap-8">
-                <div className="flex min-w-0 flex-1 basis-[520px] flex-col gap-5">
+                <div className="flex min-w-0 flex-1 basis-full flex-col gap-5 xl:basis-[520px]">
                   <h2 className="m-0 text-base font-semibold">Timeline</h2>
                   {document.timeline.length === 0 ? (
                     <p className="m-0 text-muted">No timeline events.</p>
                   ) : (
-                    <ol aria-label="Timeline" className="m-0 flex list-none flex-col p-0">
+                    <ol aria-label="Timeline" className="m-0 flex min-w-0 list-none flex-col p-0">
                       {document.timeline.map((event, index) => (
-                        <li key={`${event.kind}-${event.when}-${index}`} className="flex gap-4">
+                        <li key={`${event.kind}-${event.when}-${index}`} className="flex min-w-0 gap-4">
                           <span
                             className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${
                               event.kind === "debunk"
@@ -198,9 +198,9 @@ export function TracePage() {
                                   : "border border-muted bg-white"
                             }`}
                           />
-                          <div className="flex flex-col gap-1 pb-5">
-                            <p className="m-0 font-medium">{event.label}</p>
-                            <p className="m-0 font-mono text-xs text-quiet">
+                          <div className="flex min-w-0 flex-1 flex-col gap-1 pb-5">
+                            <p className="m-0 break-words font-medium">{event.label}</p>
+                            <p className="m-0 break-all font-mono text-xs text-quiet">
                               {formatWhen(event.when)}
                               {event.revid ? ` · rev ${event.revid}` : ""}
                               {event.url ? ` · ${event.url}` : ""}
@@ -212,8 +212,8 @@ export function TracePage() {
                   )}
                   {document.diff ? (
                     <div className="overflow-hidden rounded-lg border border-line">
-                      <div className="flex h-9 items-center justify-between border-b border-line bg-paper px-3.5 font-mono text-xs text-quiet">
-                        <span>
+                      <div className="flex min-h-9 flex-wrap items-center justify-between gap-2 border-b border-line bg-paper px-3.5 py-2 font-mono text-xs text-quiet">
+                        <span className="min-w-0 break-all">
                           diff · {document.diff.revid ? `rev ${document.diff.revid}` : "revision unknown"} ·{" "}
                           {formatWhen(document.diff.ts)}
                         </span>
@@ -223,7 +223,7 @@ export function TracePage() {
                         {document.diff.before ? (
                           <p className="m-0 px-3.5 py-1.5 text-quiet">{document.diff.before}</p>
                         ) : null}
-                        <p className="m-0 bg-ok-soft px-3.5 py-1.5 text-[#0B6B3F]">
+                        <p className="m-0 break-words bg-ok-soft px-3.5 py-1.5 text-[#0B6B3F]">
                           {document.diff.sentence ?? "The added sentence is unknown."}
                         </p>
                         {document.diff.after ? (

@@ -81,6 +81,7 @@ def _now() -> str:
 class WikiClient:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
+        self._content_index: dict[int, RevisionContent] | None = None
 
     def page(self, title: str) -> PageInfo:
         params = _base_params()
@@ -147,14 +148,41 @@ class WikiClient:
                     "rvslots": "main",
                 }
             )
-            payload = self._call(params)
+            try:
+                payload = self._call(params)
+            except OfflineCacheMiss:
+                indexed = self._indexed_contents()
+                missing = [item for item in batch if item not in indexed]
+                if missing:
+                    listed = ",".join(str(item) for item in missing[:8])
+                    raise OfflineCacheMiss(f"offline cache miss for revisions {listed}") from None
+                for item in batch:
+                    found[item] = indexed[item]
+                continue
             fetched = _fetched_at(payload)
             for page in _pages(payload):
                 for rev in page.get("revisions") or []:
-                    if isinstance(rev, dict) and "revid" in rev:
+                    if isinstance(rev, dict) and "revid" in rev and _rev_has_content(rev):
                         content = _content(rev, fetched)
                         found[content.revid] = content
         return found
+
+    def _indexed_contents(self) -> dict[int, RevisionContent]:
+        if self._content_index is not None:
+            return self._content_index
+        index: dict[int, RevisionContent] = {}
+        directory = self.settings.cache_dir / "wiki"
+        if directory.is_dir():
+            for path in directory.glob("*.json"):
+                payload: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+                fetched = _fetched_at(payload)
+                for page in _pages(payload):
+                    for rev in page.get("revisions") or []:
+                        if isinstance(rev, dict) and "revid" in rev and _rev_has_content(rev):
+                            content = _content(rev, fetched)
+                            index[content.revid] = content
+        self._content_index = index
+        return index
 
     def _call(self, params: dict[str, str]) -> dict[str, Any]:
         path = _cache_path(self.settings.cache_dir, params)
@@ -260,6 +288,15 @@ def _meta(rev: dict[str, Any], fetched_at: str) -> RevisionMeta:
         size=int(size) if isinstance(size, int) else None,
         fetched_at=fetched_at,
     )
+
+
+def _rev_has_content(rev: dict[str, Any]) -> bool:
+    slots = rev.get("slots")
+    if isinstance(slots, dict):
+        main = slots.get("main")
+        if isinstance(main, dict) and isinstance(main.get("content"), str):
+            return True
+    return isinstance(rev.get("content"), str)
 
 
 def _content(rev: dict[str, Any], fetched_at: str) -> RevisionContent:

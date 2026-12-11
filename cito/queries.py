@@ -15,7 +15,7 @@ WHERE a.sourced = false
   AND s.published_epoch_end IS NOT NULL
   AND r0.epoch < s.published_epoch
   AND s.published_epoch_end < r1.epoch
-RETURN r0.epoch AS t0, r0.revid AS add_revid, s.id AS source_id,
+RETURN DISTINCT r0.epoch AS t0, r0.revid AS add_revid, s.id AS source_id,
        s.title AS source_title, s.url AS url, s.published AS published,
        s.published_epoch AS t1, s.published_epoch_end AS t1_end,
        r1.epoch AS t2, r1.revid AS cite_revid
