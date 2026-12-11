@@ -1,0 +1,1 @@
+{"url": "https://en.wikipedia.org/w/api.php", "params": {"action": "query", "format": "json", "formatversion": "2", "maxlag": "5", "titles": "Korma", "redirects": "1"}, "fetched_at": "2026-12-11T03:07:18.706258+00:00", "body": {"batchcomplete": true, "query": {"pages": [{"pageid": 601094, "ns": 0, "title": "Korma"}]}}}

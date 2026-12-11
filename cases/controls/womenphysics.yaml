@@ -1,0 +1,7 @@
+id: womenphysics
+article: Women in physics
+phrase: "Rosalind Franklin"
+expected: CLEAN
+kind: control
+downstream: []
+notes: "The phrase first appears in revision 894339769 at 2019-04-27T07:17:32Z, in a sentence that already has a citation. Earlier revisions of the title are a redirect and do not contain the phrase. Pages that contain the phrase and are dated before that revision include https://www.pbs.org/wgbh/nova/photo51/ (htmldate 2005-08-09) and https://www.nature.com/articles/496270a (JSON-LD datePublished 2013-04-17)."

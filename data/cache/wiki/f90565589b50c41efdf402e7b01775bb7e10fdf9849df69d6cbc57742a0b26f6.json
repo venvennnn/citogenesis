@@ -1,0 +1,1 @@
+{"url": "https://en.wikipedia.org/w/api.php", "params": {"action": "query", "format": "json", "formatversion": "2", "maxlag": "5", "titles": "Scientific method", "redirects": "1"}, "fetched_at": "2026-12-11T03:49:12.088113+00:00", "body": {"batchcomplete": true, "query": {"pages": [{"pageid": 26833, "ns": 0, "title": "Scientific method"}]}}}
