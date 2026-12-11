@@ -99,6 +99,9 @@ def _plain(wikitext: str) -> str:
     return _WS.sub(" ", text).strip()
 
 
+_QUOTES = set("\"'”’»")
+
+
 def _sentence_spans(text: str) -> list[tuple[int, int]]:
     spans: list[tuple[int, int]] = []
     start = 0
@@ -148,9 +151,10 @@ def _sentence_spans(text: str) -> list[tuple[int, int]]:
             if text[index] == "." and prev.isdigit() and nxt.isdigit():
                 index += 1
                 continue
-            if nxt == "" or nxt.isspace():
-                spans.append((start, index + 1))
-                cursor = index + 1
+            end = _sentence_end(text, index)
+            if end is not None:
+                spans.append((start, end))
+                cursor = end
                 while cursor < length and text[cursor].isspace():
                     cursor += 1
                 start = cursor
@@ -160,6 +164,86 @@ def _sentence_spans(text: str) -> list[tuple[int, int]]:
     if start < length and text[start:].strip():
         spans.append((start, length))
     return spans or ([(0, length)] if text else [])
+
+
+def _sentence_end(text: str, index: int) -> int | None:
+    """Return the span end when punctuation at ``index`` closes a sentence.
+
+    A citation placed immediately after the terminator stays with that
+    sentence. ``olingos.<ref>…</ref>`` does not swallow the following sentence.
+    """
+    cursor = index + 1
+    while cursor < len(text) and text[cursor] in _QUOTES:
+        cursor += 1
+    if cursor >= len(text) or text[cursor].isspace() or _citation_at(text, cursor):
+        return _consume_trailing_citations(text, cursor)
+    return None
+
+
+def _citation_at(text: str, index: int) -> bool:
+    if text.startswith("<ref", index) and not text.startswith("</ref", index):
+        return True
+    if not text.startswith("{{", index):
+        return False
+    name = _template_name_at(text, index)
+    return bool(name and _CITE_NAME.match(name))
+
+
+def _template_name_at(text: str, index: int) -> str | None:
+    match = re.match(r"\{\{\s*([^|}]+)", text[index:])
+    if match is None:
+        return None
+    return match.group(1).strip()
+
+
+def _consume_trailing_citations(text: str, index: int) -> int:
+    end = index
+    while True:
+        cursor = end
+        while cursor < len(text) and text[cursor].isspace():
+            cursor += 1
+        if text.startswith("<ref", cursor) and not text.startswith("</ref", cursor):
+            nxt = _consume_ref(text, cursor)
+        elif _citation_at(text, cursor):
+            nxt = _consume_template(text, cursor)
+        else:
+            return end
+        if nxt is None:
+            return end
+        end = nxt
+
+
+def _consume_ref(text: str, index: int) -> int | None:
+    match = _REF_OPEN.match(text, index)
+    if match is None:
+        return None
+    if match.group(0).endswith("/>"):
+        return match.end()
+    close = _REF_CLOSE.search(text, match.end())
+    if close is None:
+        return None
+    return close.end()
+
+
+def _consume_template(text: str, index: int) -> int | None:
+    if not text.startswith("{{", index):
+        return None
+    depth = 0
+    cursor = index
+    length = len(text)
+    while cursor < length:
+        if text.startswith("{{", cursor):
+            depth += 1
+            cursor += 2
+            continue
+        if text.startswith("}}", cursor):
+            depth -= 1
+            cursor += 2
+            if depth == 0:
+                return cursor
+            continue
+        cursor += 1
+    return None
 
 
 def _span_is_sourced(page: str, span: str) -> bool:

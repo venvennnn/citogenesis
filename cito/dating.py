@@ -172,9 +172,47 @@ def _from_html(html: str) -> list[DateAttempt]:
         found = find_date(html, original_date=True, outputformat="%Y-%m-%d")
     except Exception:
         found = None
-    if isinstance(found, str) and found:
+    if isinstance(found, str) and found and _htmldate_grounded(html, found):
         attempts.append(_attempt("htmldate", "high", found, upper_only=False))
     return attempts
+
+
+def _htmldate_grounded(html: str, iso: str) -> bool:
+    """Keep an htmldate hit only when that date is written in the document.
+
+    htmldate can return a date assembled from unrelated numbers. A year that
+    never appears in the page is not a publication date.
+    """
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", iso):
+        return False
+    year, month_text, day_text = iso.split("-")
+    if year not in html:
+        return False
+    if iso in html:
+        return True
+    month = int(month_text)
+    day = str(int(day_text))
+    names = (
+        "january",
+        "february",
+        "march",
+        "april",
+        "may",
+        "june",
+        "july",
+        "august",
+        "september",
+        "october",
+        "november",
+        "december",
+    )
+    lowered = html.lower()
+    if names[month - 1] in lowered and re.search(rf"\b{day}\b", html):
+        return True
+    return bool(
+        re.search(rf"\b{month_text}[/-]{day_text}\b", html)
+        or re.search(rf"\b{day_text}[/-]{month_text}\b", html)
+    )
 
 
 def _jsonld_dates(html: str) -> list[str]:

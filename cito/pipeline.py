@@ -315,9 +315,13 @@ def _from_curated(
     current.curated = True
     if work.tier == "debunk":
         current.debunks = True
+        current.asserts = False
+        current.repeats = False
     else:
         current.repeats = True
-    if work.tier == "academic" and work.date:
+    # A curated date fills a missing start bound. An upper bound alone
+    # (Wayback) cannot show that the source was published after t0.
+    if work.date and (work.tier == "academic" or current.published_epoch is None):
         window = parse_date_window(work.date)
         if window is not None:
             label, start, end = window
@@ -326,7 +330,7 @@ def _from_curated(
             current.published_epoch_end = end
             current.date_method = "curated_record"
             current.date_confidence = "medium"
-    if dated.phrase_in_page is True:
+    if dated.phrase_in_page is True and work.tier != "debunk":
         current.asserts = True
     if current.published is None and work.date:
         window = parse_date_window(work.date)

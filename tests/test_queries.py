@@ -75,6 +75,18 @@ def test_clearing_source_and_echo_without_a_cite(tmp_path: Path) -> None:
     assert evidence["echoes"][0]["id"] == "src"
 
 
+def test_rewrite_drops_a_cite_that_is_gone(tmp_path: Path) -> None:
+    store = Store(tmp_path / "rewrite.rl")
+    store.write_bundle(_bundle())
+    again = _bundle()
+    again.cites = []
+    again.sources[0].repeats = False
+    store.write_bundle(again)
+    evidence = store.evidence("claim")
+    assert evidence["cites"] == []
+    assert evidence["loops"] == []
+
+
 def test_reopen_reads_the_same_row(tmp_path: Path) -> None:
     path = tmp_path / "reopen.rl"
     Store(path).write_bundle(_bundle())

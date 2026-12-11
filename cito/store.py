@@ -283,6 +283,7 @@ def _write_bundle(db: Any, bundle: Bundle) -> None:
             "fetched_at": bundle.fetched_at,
         },
     )
+    _replace_claim_edges(db, bundle.claim_id)
     if bundle.case_id:
         db.execute(
             """
@@ -424,6 +425,25 @@ def _write_bundle(db: Any, bundle: Bundle) -> None:
             "reasons": bundle.reasons,
             "fetched_at": bundle.fetched_at,
         },
+    )
+
+
+def _replace_claim_edges(db: Any, claim_id: str) -> None:
+    """Drop this claim's edges before MERGE so a re-trace does not keep stale cites."""
+    db.execute(
+        """
+        MATCH (c:Claim {id:$claim})
+        MATCH ()-[rel:ADDED|REMOVED|ASSERTS|REPEATS|DEBUNKS]->(c)
+        DELETE rel
+        """,
+        {"claim": claim_id},
+    )
+    db.execute(
+        """
+        MATCH ()-[rel:CITES {for_claim:$claim}]->()
+        DELETE rel
+        """,
+        {"claim": claim_id},
     )
 
 

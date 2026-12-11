@@ -1,6 +1,6 @@
 """Date priority. No network: the attempts are constructed in the test."""
 
-from cito.dating import DateAttempt, parse_date_window, select_date
+from cito.dating import DateAttempt, _htmldate_grounded, parse_date_window, select_date
 
 
 def test_full_day_has_a_closed_window() -> None:
@@ -34,6 +34,11 @@ def test_page_metadata_beats_template_and_wayback() -> None:
     )
     assert chosen is not None
     assert chosen.method == "jsonld"
+
+
+def test_htmldate_needs_the_year_in_the_document() -> None:
+    assert _htmldate_grounded("<p>Coatimundi profile.</p>", "2008-05-24") is False
+    assert _htmldate_grounded("<p>Published 21 June 2010.</p>", "2010-06-21") is True
 
 
 def test_wayback_is_only_an_upper_bound() -> None:
