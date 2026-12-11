@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+spikes/spike.rl
+web/node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+.env
+.DS_Store
