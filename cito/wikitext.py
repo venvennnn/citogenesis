@@ -9,7 +9,10 @@ from typing import Any
 import mwparserfromhell
 
 _WS = re.compile(r"\s+")
-_CITE_NAME = re.compile(r"^(cite|sfn|harv|harvnb|harvtxt|citation)\b", re.IGNORECASE)
+_CITE_NAME = re.compile(
+    r"^(cite|sfn|harv|harvnb|harvtxt|citation(?!\s+needed))\b",
+    re.IGNORECASE,
+)
 _REF_OPEN = re.compile(r"<ref\b[^>]*>", re.IGNORECASE)
 _REF_CLOSE = re.compile(r"</ref\s*>", re.IGNORECASE)
 _REF_SELF = re.compile(
@@ -160,7 +163,11 @@ def _sentence_spans(text: str) -> list[tuple[int, int]]:
 
 
 def _span_is_sourced(page: str, span: str) -> bool:
-    if re.search(r"\{\{\s*(cite|sfn|harv|citation)\b", span, re.IGNORECASE):
+    if re.search(
+        r"\{\{\s*(cite|sfn|harv|citation(?!\s+needed))\b",
+        span,
+        re.IGNORECASE,
+    ):
         return True
     if re.search(r"<ref\b[^>]*>[\s\S]+?</ref>", span, re.IGNORECASE):
         return True

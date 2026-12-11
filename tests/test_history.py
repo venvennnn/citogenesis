@@ -1,6 +1,7 @@
 """Synthetic revision histories. These booleans are fixtures, not Wikipedia data."""
 
 from cito.history import earliest_true, transitions_from
+from cito.wiki import _rvcontinue
 
 
 def test_monotonic_hit_is_the_first_true() -> None:
@@ -33,6 +34,12 @@ def test_removed_then_readded() -> None:
 
 def test_transitions_helper_on_a_fixture_list() -> None:
     assert [item.kind for item in transitions_from([False, True, False])] == ["ADDED", "REMOVED"]
+
+
+def test_revision_list_continue_is_read_from_the_cached_body() -> None:
+    wrapped = {"body": {"continue": {"rvcontinue": "20200101000000|1"}}}
+    assert _rvcontinue(wrapped) == "20200101000000|1"
+    assert _rvcontinue({"continue": {"rvcontinue": "20200101000000|2"}}) == "20200101000000|2"
 
 
 def test_prefetch_windows_cover_the_gap() -> None:

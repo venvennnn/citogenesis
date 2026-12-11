@@ -124,11 +124,11 @@ class WikiClient:
                 for rev in page.get("revisions") or []:
                     if isinstance(rev, dict):
                         out.append(_meta(rev, fetched))
-            cont = payload.get("continue")
-            if not isinstance(cont, dict) or "rvcontinue" not in cont:
+            token = _rvcontinue(payload)
+            if token is None:
                 break
             params = dict(params)
-            params["rvcontinue"] = str(cont["rvcontinue"])
+            params["rvcontinue"] = token
         out.sort(key=lambda item: (item.ts, item.revid))
         return out
 
@@ -211,6 +211,17 @@ def _request(params: dict[str, str], user_agent: str) -> dict[str, Any]:
             time.sleep(min(int(retry_after), 30))
         raise RetryableStatus(str(error.get("code")))
     return body
+
+
+def _rvcontinue(payload: dict[str, Any]) -> str | None:
+    candidates = [payload.get("body"), payload]
+    for candidate in candidates:
+        if not isinstance(candidate, dict):
+            continue
+        cont = candidate.get("continue")
+        if isinstance(cont, dict) and "rvcontinue" in cont:
+            return str(cont["rvcontinue"])
+    return None
 
 
 def _pages(payload: dict[str, Any]) -> list[dict[str, Any]]:

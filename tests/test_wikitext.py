@@ -37,6 +37,14 @@ def test_unsourced_sentence() -> None:
     assert found.sentence.startswith("They are also known")
 
 
+def test_citation_needed_is_not_a_source() -> None:
+    text = 'Once, he slapped the monarch on the bum.{{Citation needed}} Later.'
+    found = claim_sentence(text, "slapped the monarch on the bum")
+    assert found is not None
+    assert found.sourced is False
+    assert found.citations == []
+
+
 def test_template_is_not_a_sentence_boundary() -> None:
     text = "Before. The value is {{convert|1.5|m}} and then the Brazilian aardvark appears. After."
     found = claim_sentence(text, "Brazilian aardvark")
