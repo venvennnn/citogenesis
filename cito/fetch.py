@@ -193,7 +193,10 @@ def _get_once(url: str, settings: Settings, allowed: set[str]) -> FetchResult:
     with httpx.Client(timeout=TIMEOUT, follow_redirects=False) as client:
         for _ in range(MAX_REDIRECTS + 1):
             assert_public_url(current)
-            response = client.get(current, headers=headers)
+            try:
+                response = client.get(current, headers=headers)
+            except httpx.TransportError as exc:
+                raise RetryableStatus(str(exc)) from exc
             if response.status_code in {301, 302, 303, 307, 308}:
                 location = response.headers.get("location")
                 if not location:

@@ -112,6 +112,8 @@ def run_trace(
         progress=80,
         fetched_at=info.fetched_at,
     )
+    if t0 is not None:
+        texts.prefetch(t0, len(metas))
     cites, sources = _sources_and_cites(settings, texts, metas, t0, case)
     transitions = _transitions(texts, metas, appearance.transitions)
     fetched_values = [item.fetched_at for item in metas if item.fetched_at]
@@ -218,6 +220,7 @@ def _sources_and_cites(
     grouped: dict[str, SourceIn] = {}
     cites: list[CiteIn] = []
     seen_cite: set[tuple[int, str]] = set()
+    earliest_cite: set[str] = set()
     if t0 is not None:
         for index in range(t0, len(metas)):
             if index not in texts.text:
@@ -234,6 +237,9 @@ def _sources_and_cites(
                     grouped[source.id] = source
                 else:
                     _fill(current, source)
+                if source.id in earliest_cite:
+                    continue
+                earliest_cite.add(source.id)
                 key = (metas[index].revid, source.id)
                 if key not in seen_cite:
                     seen_cite.add(key)

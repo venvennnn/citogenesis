@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Geist", "Inter", "Arial", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --color-ink: #171717;
+  --color-muted: #525252;
+  --color-quiet: #737373;
+  --color-line: #eaeaea;
+  --color-line-strong: #e5e5e5;
+  --color-accent: #c2410c;
+  --color-accent-soft: #fff6f1;
+  --color-ok: #0e7c4a;
+  --color-ok-soft: #e9f7ef;
+  --color-paper: #fafafa;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  color: #171717;
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input {
+  font: inherit;
+}

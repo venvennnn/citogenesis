@@ -72,6 +72,8 @@ class CaseFile(BaseModel):
 
 
 def load_cases(root: Path, cache_dir: Path | None = None) -> list[CaseFile]:
+    if not root.is_dir():
+        return []
     paths = sorted(root.rglob("*.yaml"))
     cases: list[CaseFile] = []
     seen: set[str] = set()
